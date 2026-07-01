@@ -1,0 +1,15 @@
+# Backend (Java / Maven)
+Backend/target/
+*.class
+*.jar
+
+# Frontend (Node / Vite)
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# IDE / Système
+.idea/
+.vscode/
+.DS_Store
+*.log
