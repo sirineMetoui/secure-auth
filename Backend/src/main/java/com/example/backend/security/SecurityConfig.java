@@ -20,7 +20,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register",
                                 "/api/auth/login",
-                                "/test_OTP"
+                                "/test_OTP",
+                                "/api/auth/loginotp"
                                 ).permitAll()
                         .anyRequest().authenticated()
                 );

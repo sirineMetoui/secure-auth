@@ -1,8 +1,11 @@
 package com.example.backend.services;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.security.SecureRandom;
 @Service
+@RequiredArgsConstructor
+
 public class OtpServiceImpl implements I_OtpService{
 
     private static final SecureRandom secureRandom = new SecureRandom();

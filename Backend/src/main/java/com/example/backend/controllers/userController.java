@@ -4,13 +4,12 @@ import com.example.backend.entity.User;
 import com.example.backend.services.InterfaceUserService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/auth")
+
 public class userController {
 
     private final InterfaceUserService userService;
@@ -41,6 +40,24 @@ public class userController {
         }
     }
 
+    @PostMapping("/loginotp")
+    public ResponseEntity<String> loginotp(
+            @RequestParam String email
+    ){
 
+        try {
 
+            String result = userService.loginotp(email);
+
+            return ResponseEntity.ok(result);
+
+        } catch (ResponseStatusException e) {
+
+            return ResponseEntity
+                    .status(e.getStatusCode())
+                    .body(e.getReason());
+
+        }
+
+    }
 }

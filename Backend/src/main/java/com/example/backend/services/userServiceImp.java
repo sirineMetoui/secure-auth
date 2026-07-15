@@ -3,11 +3,13 @@ package com.example.backend.services;
 
 import com.example.backend.entity.User;
 import com.example.backend.repository.userRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import java.security.SecureRandom;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
+
 public class userServiceImp implements InterfaceUserService {
 
     private final userRepository userRepository;
@@ -15,9 +17,11 @@ public class userServiceImp implements InterfaceUserService {
 
 
     public userServiceImp(userRepository userRepository,
-                          PasswordEncoder passwordEncoder) {
+                          PasswordEncoder passwordEncoder, I_OtpService otpService, RedisOtpService redisOtpService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.otpService = otpService;
+        this.redisOtpService = redisOtpService;
     }
 
 
@@ -61,6 +65,62 @@ public class userServiceImp implements InterfaceUserService {
 
         return "Login successful";
     }
-}
+
+
+
+    private final I_OtpService otpService;
+
+    private final RedisOtpService redisOtpService;
+
+
+
+    public String loginotp(String email){
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(() -> {
+
+                    System.out.println("Email introuvable dans la base : " + email);
+
+                    return new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Email not found"
+                    );
+                });
+
+
+
+        String otp = otpService.generateOtp();
+
+
+        redisOtpService.saveOtp(
+                user.getEmail(),
+                otp
+        );
+
+
+        System.out.println("OTP envoyé : " + otp);
+
+
+        return "OTP generated successfully"+" "+"="+otp;
+    }
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
