@@ -25,26 +25,11 @@ public class OtpController {
     }
 
 
-    // ─────────────────────────────────────────────────────────────────────────
-    //  POST /api/auth/verify-otp
-    //
-    //  Body JSON attendu :
-    //  {
-    //    "email" : "utilisateur@exemple.com",
-    //    "otp"   : "483921"
-    //  }
-    //
-    //  Réponses possibles :
-    //    200 OK  → { "success": true,  "message": "OTP vérifié avec succès. Authentification accordée." }
-    //    400 BAD REQUEST → { "success": false, "message": "Code OTP invalide." }
-    //    400 BAD REQUEST → { "success": false, "message": "OTP expiré ou inexistant. Veuillez en demander un nouveau." }
-    // ─────────────────────────────────────────────────────────────────────────
-    @PostMapping("/verify-otp")
+     @PostMapping("/verify-otp")
     public ResponseEntity<VerifyOtpResponse> verifyOtp(
             @RequestBody VerifyOtpRequest request) {
 
-        // Validation basique des champs
-        if (request.getEmail() == null || request.getEmail().isBlank()) {
+                if (request.getEmail() == null || request.getEmail().isBlank()) {
             return ResponseEntity
                     .status(HttpStatus.BAD_REQUEST)
                     .body(new VerifyOtpResponse(false, "Le champ 'email' est obligatoire."));
