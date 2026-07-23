@@ -27,7 +27,16 @@ public class OtpServiceImpl implements I_OtpService {
     @Override
     public String verifyOtp(String email, String otp) {
 
-        // Récupération de l'OTP stocké dans Redis
+        // 1️⃣  Vérifier si l'utilisateur est bloqué (trop de tentatives)
+        if (redisOtpService.isUserBlocked(email)) {
+            throw new ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS,           // 429
+                    "Compte temporairement bloqué après 3 tentatives échouées. " +
+                    "Veuillez réessayer dans 10 minutes."
+            );
+        }
+
+        // 2️⃣  Récupération de l'OTP stocké dans Redis
         String savedOtp = redisOtpService.getOtp(email);
 
         // OTP introuvable ou expiré (TTL Redis dépassé)
@@ -38,16 +47,32 @@ public class OtpServiceImpl implements I_OtpService {
             );
         }
 
-        // Comparaison sécurisée
+        // 3️⃣  Comparaison sécurisée
         if (!savedOtp.equals(otp)) {
+
+            // Incrémenter le compteur d'échecs
+            int attempts = redisOtpService.incrementFailedAttempts(email);
+
+            if (attempts >= 3) {
+                // Bloquer l'utilisateur et supprimer l'OTP
+                redisOtpService.blockUser(email);
+                redisOtpService.deleteOtp(email);
+                throw new ResponseStatusException(
+                        HttpStatus.TOO_MANY_REQUESTS,       // 429
+                        "Compte bloqué après 3 tentatives échouées. " +
+                        "Veuillez réessayer dans 10 minutes."
+                );
+            }
+
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Code OTP invalide."
+                    "Code OTP invalide. Tentative " + attempts + "/3."
             );
         }
 
-        // Suppression de l'OTP après vérification réussie (anti-rejeu)
+        // 4️⃣  Succès : supprimer l'OTP + réinitialiser le compteur (anti-rejeu)
         redisOtpService.deleteOtp(email);
+        redisOtpService.resetFailedAttempts(email);
 
         return "OTP vérifié avec succès. Authentification accordée.";
     }
