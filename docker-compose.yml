@@ -20,10 +20,13 @@ services:
       dockerfile: Dockerfile
     container_name: otp-api
     ports:
-      - "8080:8080"
+      - "8090:8080"
     environment:
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+      SPRING_DATASOURCE_URL: jdbc:mysql://host.docker.internal:3306/telecom?createDatabaseIfNotExist=true&serverTimezone=UTC
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       redis:
         condition: service_healthy

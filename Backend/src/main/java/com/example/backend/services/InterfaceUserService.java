@@ -10,5 +10,5 @@ public interface InterfaceUserService {
     String register(User user);
     String login(User request);
 
-    String loginotp(String email);
+    String loginotp(String email,String password);
 }

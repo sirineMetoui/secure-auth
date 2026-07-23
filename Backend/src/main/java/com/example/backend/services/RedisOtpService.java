@@ -36,4 +36,14 @@ public class RedisOtpService {
     }
 
 
+    public String getOtp(String email) {
+        String key = "OTP:" + email;
+        return redisTemplate.opsForValue().get(key);
+    }
+
+
+    public void deleteOtp(String email) {
+        String key = "OTP:" + email;
+        redisTemplate.delete(key);
+    }
 }

@@ -18,10 +18,12 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/register",
+                        .requestMatchers(
+                                "/api/auth/register",
                                 "/api/auth/login",
-                                "/test_OTP",
-                                "/api/auth/loginotp"
+                                "/api/auth/loginotp",
+                                "/api/auth/verify-otp",
+                                "/api/auth/test-otp"
                                 ).permitAll()
                         .anyRequest().authenticated()
                 );

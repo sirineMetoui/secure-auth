@@ -42,12 +42,15 @@ public class userController {
 
     @PostMapping("/loginotp")
     public ResponseEntity<String> loginotp(
-            @RequestParam String email
-    ){
+            @RequestBody User user
+    ) {
 
         try {
 
-            String result = userService.loginotp(email);
+            String result = userService.loginotp(
+                    user.getEmail(),
+                    user.getPassword()
+            );
 
             return ResponseEntity.ok(result);
 
@@ -56,8 +59,6 @@ public class userController {
             return ResponseEntity
                     .status(e.getStatusCode())
                     .body(e.getReason());
-
         }
-
     }
 }

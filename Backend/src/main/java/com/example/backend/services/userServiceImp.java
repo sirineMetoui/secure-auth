@@ -17,11 +17,12 @@ public class userServiceImp implements InterfaceUserService {
 
 
     public userServiceImp(userRepository userRepository,
-                          PasswordEncoder passwordEncoder, I_OtpService otpService, RedisOtpService redisOtpService) {
+                          PasswordEncoder passwordEncoder, I_OtpService otpService, RedisOtpService redisOtpService, ServiceEmail emailService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.otpService = otpService;
         this.redisOtpService = redisOtpService;
+        this.emailService = emailService;
     }
 
 
@@ -71,38 +72,38 @@ public class userServiceImp implements InterfaceUserService {
     private final I_OtpService otpService;
 
     private final RedisOtpService redisOtpService;
+    private final ServiceEmail emailService;
 
 
+    public String loginotp(String email, String password) {
 
-    public String loginotp(String email){
-        User user = userRepository
-                .findByEmail(email)
-                .orElseThrow(() -> {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Email not found"));
 
-                    System.out.println("Email introuvable dans la base : " + email);
-
-                    return new ResponseStatusException(
-                            HttpStatus.NOT_FOUND,
-                            "Email not found"
-                    );
-                });
-
-
+        // Vérification du mot de passe
+        if (!passwordEncoder.matches(password, user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Incorrect password");
+        }
 
         String otp = otpService.generateOtp();
 
+        redisOtpService.saveOtp(user.getEmail(), otp);
 
-        redisOtpService.saveOtp(
-                user.getEmail(),
-                otp
-        );
-
+        emailService.sendOtp(user.getEmail(), otp);
 
         System.out.println("OTP envoyé : " + otp);
+        System.out.println("OTP envoyé à : " + user.getEmail());
 
-
-        return "OTP generated successfully"+" "+"="+otp;
+        return "OTP generated successfully";
     }
+
+
+
+
     }
 
 
