@@ -1,0 +1,139 @@
+/* ========================= */
+/* POPUP - BASE              */
+/* ========================= */
+
+.status-popup {
+    position: fixed;
+    top: 28px;
+    right: 28px;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-width: 300px;
+    max-width: 380px;
+    padding: 16px 20px 22px 20px;
+
+    border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.18);
+
+    overflow: hidden;
+
+    animation: popupSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+
+/* ========================= */
+/* VARIANTES                 */
+/* ========================= */
+
+.popup-connected {
+    background: #ffffff;
+    border: 1px solid #d1fae5;
+}
+
+.popup-disconnected {
+    background: #ffffff;
+    border: 1px solid #fee2e2;
+}
+
+
+/* ========================= */
+/* ICÔNE                     */
+/* ========================= */
+
+.popup-icon {
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.popup-connected .popup-icon {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.popup-disconnected .popup-icon {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+
+/* ========================= */
+/* TEXTE                     */
+/* ========================= */
+
+.popup-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
+.popup-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111;
+}
+
+.popup-subtitle {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.4;
+}
+
+
+/* ========================= */
+/* BARRE DE PROGRESSION      */
+/* ========================= */
+
+.popup-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    width: 100%;
+    border-radius: 0 0 16px 16px;
+    animation: progressShrink linear forwards;
+}
+
+.popup-connected .popup-progress {
+    background: #10b981;
+}
+
+.popup-disconnected .popup-progress {
+    background: #ef4444;
+}
+
+
+/* ========================= */
+/* ANIMATIONS                */
+/* ========================= */
+
+@keyframes popupSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(60px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes progressShrink {
+    from {
+        width: 100%;
+    }
+    to {
+        width: 0%;
+    }
+}
